@@ -8,7 +8,7 @@ Built with **PostgreSQL 16**, **Flask** and **Docker Compose**.
 
 | | |
 |---|---|
-| **Server address** | http://SERVER_IP |
+| **Server address** | http://51.170.245.228 |
 
 
 ## Test accounts
