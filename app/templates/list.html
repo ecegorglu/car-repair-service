@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ entity.title }}{% endblock %}
+{% block content %}
+<div class="page-head">
+  <h1>{{ entity.title }}</h1>
+  {% if can_edit(entity) %}<a class="btn primary" href="{{ url_for('entity_new', name=name) }}">+ New {{ entity.singular|lower }}</a>
+  {% else %}<span class="muted">Read-only for your role</span>{% endif %}
+</div>
+<div class="card">
+<input class="search" placeholder="Filter..." oninput="filterRows(this.value)">
+<table id="tbl">
+  <thead><tr>{% for col, label in entity.columns %}<th>{{ label }}</th>{% endfor %}<th></th></tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    {% for col, label in entity.columns %}
+      <td>{% if col == 'status' %}<span class="status s-{{ row[col] }}">{{ row[col] }}</span>
+          {% elif row[col] is none %}<span class="muted">—</span>{% else %}{{ row[col] }}{% endif %}</td>
+    {% endfor %}
+    <td class="actions">
+      {% if entity.detail %}<a class="btn small" href="{{ url_for('repair_detail', pk=row[entity.pk]) }}">Details</a>{% endif %}
+      {% if can_edit(entity) %}<a class="btn small" href="{{ url_for('entity_edit', name=name, pk=row[entity.pk]) }}">Edit</a>{% endif %}
+      {% if is_admin() %}
+      <form method="post" action="{{ url_for('entity_delete', name=name, pk=row[entity.pk]) }}" class="inline"
+            onsubmit="return confirm('Delete {{ entity.singular|lower }} #{{ row[entity.pk] }}?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <button class="btn small danger">Delete</button>
+      </form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="{{ entity.columns|length + 1 }}" class="muted">No records.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<script>
+function filterRows(q){q=q.toLowerCase();document.querySelectorAll('#tbl tbody tr').forEach(tr=>{tr.style.display=tr.innerText.toLowerCase().includes(q)?'':'none'})}
+</script>
+{% endblock %}

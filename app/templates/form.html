@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New' if mode == 'new' else 'Edit' }} {{ entity.singular }}{% endblock %}
+{% block content %}
+<h1>{{ 'New ' ~ entity.singular|lower if mode == 'new' else 'Edit ' ~ entity.singular|lower ~ ' #' ~ pk }}</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% for f in entity.fields %}
+  {% set raw = row.get(f.name) if row else none %}{% set val = '' if raw is none else raw %}
+  <label>{{ f.label }}{% if f.required %} <span class="req">*</span>{% endif %}
+    {% if f.type == 'textarea' %}
+      <textarea name="{{ f.name }}" rows="3" {{ 'required' if f.required }}>{{ val }}</textarea>
+    {% elif f.type == 'select' %}
+      <select name="{{ f.name }}" {{ 'required' if f.required }}>
+        {% for o in f.options %}<option value="{{ o }}" {{ 'selected' if val|string == o }}>{{ o }}</option>{% endfor %}
+      </select>
+    {% elif f.type == 'fk' %}
+      <select name="{{ f.name }}" {{ 'required' if f.required }}>
+        <option value="">{{ '— select —' if f.required else '— none —' }}</option>
+        {% for o in options[f.name] %}<option value="{{ o.value }}" {{ 'selected' if val|string == o.value|string }}>{{ o.label }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input name="{{ f.name }}" value="{{ val }}" {{ 'required' if f.required }}
+             type="{{ {'int':'number','numeric':'number','date':'date','email':'email'}.get(f.type, 'text') }}"
+             {% if f.step %}step="{{ f.step }}"{% endif %} {% if f.type in ['int','numeric'] %}min="0"{% endif %}>
+    {% endif %}
+  </label>
+  {% endfor %}
+  <div class="form-actions">
+    <button class="btn primary">Save</button>
+    <a class="btn ghost" href="{{ url_for('entity_list', name=name) }}">Cancel</a>
+  </div>
+</form>
+{% endblock %}

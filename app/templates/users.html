@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Users{% endblock %}
+{% block content %}
+<div class="page-head"><h1>Users</h1><a class="btn primary" href="{{ url_for('user_new') }}">+ New user</a></div>
+<div class="card">
+<table>
+  <tr><th>ID</th><th>Username</th><th>Role</th><th>Created</th><th></th></tr>
+  {% for u in users %}
+  <tr><td>{{ u.user_id }}</td><td>{{ u.username }}</td><td><span class="badge role-{{ u.role }}">{{ u.role }}</span></td>
+    <td>{{ u.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    <td class="actions"><a class="btn small" href="{{ url_for('user_edit', uid=u.user_id) }}">Edit</a>
+      {% if u.user_id != session.user_id %}
+      <form method="post" action="{{ url_for('user_delete', uid=u.user_id) }}" class="inline" onsubmit="return confirm('Delete user {{ u.username }}?')">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn small danger">Delete</button></form>
+      {% endif %}</td></tr>
+  {% endfor %}
+</table>
+<p class="muted">Passwords are stored as bcrypt hashes (pgcrypto); they are never stored in plain text.</p>
+</div>
+{% endblock %}

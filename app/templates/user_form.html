@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block title %}{{ 'New user' if mode == 'new' else 'Edit user' }}{% endblock %}
+{% block content %}
+<h1>{{ 'New user' if mode == 'new' else 'Edit user: ' ~ user.username }}</h1>
+<form method="post" class="card form">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  {% if mode == 'new' %}<label>Username <span class="req">*</span><input name="username" value="{{ user.username or '' }}" required></label>{% endif %}
+  <label>{{ 'Password' if mode == 'new' else 'New password (leave empty to keep)' }}{% if mode == 'new' %} <span class="req">*</span>{% endif %}
+    <input name="password" type="password" minlength="6" {{ 'required' if mode == 'new' }}></label>
+  <label>Role <span class="req">*</span>
+    <select name="role">{% for r in roles %}<option {{ 'selected' if user.role == r }}>{{ r }}</option>{% endfor %}</select></label>
+  <div class="form-actions"><button class="btn primary">Save</button><a class="btn ghost" href="{{ url_for('users') }}">Cancel</a></div>
+</form>
+{% endblock %}

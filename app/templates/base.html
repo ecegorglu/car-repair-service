@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AutoRepair{% endblock %} · AutoRepair</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% if session.user_id %}
+<header class="topbar">
+  <a class="brand" href="{{ url_for('dashboard') }}">🔧 AutoRepair</a>
+  <nav>
+    {% for key, e in ENTITIES.items() %}
+      <a href="{{ url_for('entity_list', name=key) }}" class="{{ 'active' if request.path.startswith('/' ~ key) }}">{{ e.title }}</a>
+    {% endfor %}
+    {% if is_admin() %}<a href="{{ url_for('users') }}" class="{{ 'active' if request.path.startswith('/users') }}">Users</a>{% endif %}
+  </nav>
+  <div class="who">
+    <span>{{ session.username }}</span>
+    <span class="badge role-{{ session.role }}">{{ session.role }}</span>
+    <form method="post" action="{{ url_for('logout') }}" class="inline">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn small ghost">Log out</button>
+    </form>
+  </div>
+</header>
+{% endif %}
+<main class="container">
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for cat, msg in messages %}<div class="flash {{ cat }}">{{ msg }}</div>{% endfor %}
+  {% endwith %}
+  {% block content %}{% endblock %}
+</main>
+</body>
+</html>

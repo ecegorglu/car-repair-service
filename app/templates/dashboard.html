@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+<h1>Dashboard</h1>
+<div class="stats">
+  <div class="stat card"><span>Customers</span><b>{{ stats.customers }}</b></div>
+  <div class="stat card"><span>Vehicles</span><b>{{ stats.vehicles }}</b></div>
+  <div class="stat card"><span>Open repairs</span><b>{{ stats.open_repairs }}</b></div>
+  <div class="stat card"><span>Unpaid (TL)</span><b>{{ "%.2f"|format(stats.receivable) }}</b></div>
+</div>
+<div class="grid2">
+  <section class="card">
+    <h2>Recent repairs</h2>
+    <table>
+      <tr><th>#</th><th>Date</th><th>Plate</th><th>Status</th><th class="num">Total</th></tr>
+      {% for r in recent %}
+      <tr><td><a href="{{ url_for('repair_detail', pk=r.repair_id) }}">{{ r.repair_id }}</a></td>
+          <td>{{ r.repair_date }}</td><td>{{ r.plate_number }}</td>
+          <td><span class="status s-{{ r.status }}">{{ r.status }}</span></td>
+          <td class="num">{{ r.total_cost }}</td></tr>
+      {% endfor %}
+    </table>
+  </section>
+  <section class="card">
+    <h2>Low stock (&lt; 5)</h2>
+    {% if low_stock %}
+    <table>
+      <tr><th>Part</th><th>Brand</th><th class="num">Stock</th></tr>
+      {% for p in low_stock %}<tr><td>{{ p.part_name }}</td><td>{{ p.brand or '' }}</td><td class="num">{{ p.stock_quantity }}</td></tr>{% endfor %}
+    </table>
+    {% else %}<p class="muted">All parts are sufficiently stocked.</p>{% endif %}
+  </section>
+</div>
+{% endblock %}
