@@ -9,7 +9,7 @@ Built with **PostgreSQL 16**, **Flask** and **Docker Compose**.
 | | |
 |---|---|
 | **Server address** | http://SERVER_IP |
-| **Local address**  | http://localhost |
+
 
 ## Test accounts
 
